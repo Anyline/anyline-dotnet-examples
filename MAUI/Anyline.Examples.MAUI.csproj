@@ -2,8 +2,6 @@
 
 	<PropertyGroup>
 		<TargetFrameworks>net10.0-ios;net10.0-android</TargetFrameworks>
-		<!-- Uncomment to also build the tizen app. You will need to install tizen by following this: https://github.com/Samsung/Tizen.NET -->
-		<!-- <TargetFrameworks>$(TargetFrameworks);net6.0-tizen</TargetFrameworks> -->
 		<OutputType>Exe</OutputType>
 		<RootNamespace>Anyline.Examples.MAUI</RootNamespace>
 		<UseMaui>true</UseMaui>
@@ -15,28 +13,19 @@
 
 		<!-- App Identifier -->
 		<ApplicationId>com.anyline.maui.examples</ApplicationId>
-		<ApplicationIdGuid>9C37433F-9192-4C96-B49A-B9A7E047FBC2</ApplicationIdGuid>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>57.0.1</ApplicationDisplayVersion>
+		<ApplicationDisplayVersion>57.1.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
-		<UserSecretsId>381bf50f-33f2-474a-b1b8-d1ec9021d557</UserSecretsId>
-	</PropertyGroup>
-
-	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net10.0-android|AnyCPU'">
-		<MtouchLink>None</MtouchLink>
-	</PropertyGroup>
-
-	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net10.0-android|AnyCPU'">
-		<MtouchLink>None</MtouchLink>
+		<!-- Adds 32-bit devices (android-arm) to the .NET 10 default; needs the Mono runtime, the default -->
+		<RuntimeIdentifiers Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">android-arm;android-arm64;android-x64</RuntimeIdentifiers>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net10.0-ios|AnyCPU'">
 		<MtouchLink>SdkOnly</MtouchLink>
-		<MtouchExtraArgs> --weak-framework=NewsstandKit</MtouchExtraArgs>
 		<MtouchNoSymbolStrip>True</MtouchNoSymbolStrip>
 		<BuildIpa>True</BuildIpa>
 		<IpaPackageName>Anyline MAUI Examples</IpaPackageName>
@@ -76,15 +65,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<None Remove="Platforms\Android\Resources\layout\ScanLayout.axml" />
-		<None Remove="Platforms\Android\Resources\layout\" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-		<PackageReference Include="Anyline.SDK.NET.iOS" Version="57.0.1" />
-        <PackageReference Include="Anyline.SDK.NET.Android" Version="57.0.1" />
+		<PackageReference Include="Anyline.SDK.NET.iOS" Version="57.1.0" />
+        <PackageReference Include="Anyline.SDK.NET.Android" Version="57.1.0" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -110,10 +94,6 @@
 		<PackageReference Include="Xamarin.GooglePlayServices.MLKit.FaceDetection" Version="116.1.7" />
 		<PackageReference Include="Xamarin.Google.Dagger" Version="2.27.0" />
 		-->
-	</ItemGroup>
-	
-	<ItemGroup>
-	  <Folder Include="Platforms\Android\Resources\layout\" />
 	</ItemGroup>
 
 	<!-- Exclude the license key template from compilation (it's for GitHub releases only) -->

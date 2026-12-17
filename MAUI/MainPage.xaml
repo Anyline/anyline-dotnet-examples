@@ -1,19 +1,19 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8"?>
+
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Anyline.Examples.MAUI.MainPage"
-             BackgroundColor="Black"
-             >
+             BackgroundColor="Black">
 
     <ScrollView>
-        <VerticalStackLayout VerticalOptions="FillAndExpand" Spacing="0">
+        <VerticalStackLayout Spacing="0">
             <Image
                 Source="anyline_logo_white.png"
                 HeightRequest="150"
                 Margin="0,20,0,0"
                 HorizontalOptions="Center" />
 
-            <VerticalStackLayout x:Name="slScanModes" VerticalOptions="CenterAndExpand" Spacing="0" Padding="10" />
+            <VerticalStackLayout x:Name="slScanModes" VerticalOptions="Center" Spacing="0" Padding="10" />
 
         </VerticalStackLayout>
     </ScrollView>

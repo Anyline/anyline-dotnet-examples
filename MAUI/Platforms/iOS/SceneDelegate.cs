@@ -3,6 +3,4 @@
 namespace Anyline.Examples.MAUI;
 
 [Register("SceneDelegate")]
-public class SceneDelegate : MauiUISceneDelegate
-{
-}
+public class SceneDelegate : MauiUISceneDelegate;

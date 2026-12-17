@@ -1,5 +1,4 @@
 ﻿using Foundation;
-using UIKit;
 
 namespace Anyline.Examples.MAUI;
 
@@ -7,8 +6,4 @@ namespace Anyline.Examples.MAUI;
 public class AppDelegate : MauiUIApplicationDelegate
 {
     protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
-
-    public AppDelegate()
-    {
-    }
 }

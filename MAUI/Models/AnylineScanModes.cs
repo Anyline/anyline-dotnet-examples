@@ -1,101 +1,102 @@
-﻿
-using Anyline.SDK.NET.Common.Config;
+﻿using Anyline.SDK.NET.Common.Config;
 
-namespace Anyline.Examples.MAUI.Models
+namespace Anyline.Examples.MAUI.Models;
+
+/// <summary>
+/// This class is only used to display the list of  Anyline's Technical Capabilities on the Main Screen.
+/// You can ignore this file for your project.
+/// </summary>
+public static class AnylineScanModes
 {
-    /// <summary>
-    /// This class is only used to display the list of  Anyline's Technical Capabilities on the Main Screen.
-    /// You can ignore this file for your project.
-    /// </summary>
-    public class AnylineScanModes
+    public static List<AnylineScanModeGroup> GetAnylineScanModesGroupedList()
     {
-        public static List<AnylineScanModeGroup> GetAnylineScanModesGroupedList()
+        return
+        [
+            new AnylineScanModeGroup("Energy",
+            [
+                new AnylineScanMode("Analog/Digital Meter", "energy_analog_digital_config.json"),
+                new AnylineScanMode("Dial Meter", "energy_dial_config.json")
+            ]),
+            new AnylineScanModeGroup("Identity Documents",
+            [
+                new AnylineScanMode("Universal ID", "id_config_universal.json"),
+                new AnylineScanMode("Arabic ID", "id_config_arabic.json"),
+                new AnylineScanMode("Cyrillic ID", "id_config_cyrillic.json"),
+                new AnylineScanMode("MRZ / Passport", "id_config_mrz.json"),
+                new AnylineScanMode("Japanese Landing Permission", "id_config_jlp.json")
+            ]),
+            new AnylineScanModeGroup("Vehicle",
+            [
+                new AnylineScanMode("License Plates - EU", "vehicle_config_license_plate_eu.json"),
+                new AnylineScanMode("License Plates - USA", "vehicle_config_license_plate_us.json"),
+                new AnylineScanMode("License Plates - Africa", "vehicle_config_license_plate_africa.json"),
+                new AnylineScanMode("Vehicle Identification Number (VIN)", "vehicle_vin_config.json"),
+                new AnylineScanMode("Vehicle Registration Certificate", "vehicle_registration_certificate_config.json")
+            ]),
+            new AnylineScanModeGroup("Tire",
+            [
+                new AnylineScanMode("TIN - Universal", "tire_tin_universal_config.json"),
+                new AnylineScanMode("TIN - DOT (North America Only)", "tire_tin_dot_config.json"),
+                new AnylineScanMode("TIN - DOT (Alignment check)", "tire_tin_dot_alignment_check_config.json"),
+                new AnylineScanMode("Tire Size Specifications", "tire_size_config.json"),
+                new AnylineScanMode("Commercial Tire Identification Numbers", "tire_commercial_tire_id_config.json")
+            ]),
+            new AnylineScanModeGroup("Maintenance, Repair & Operations",
+            [
+                new AnylineScanMode("Universal Serial Number", "mro_usnr_config.json"),
+                new AnylineScanMode("Shipping Container - Horizontal", "mro_shipping_container_horizontal_config.json"),
+                new AnylineScanMode("Shipping Container - Vertical", "mro_shipping_container_vertical_config.json")
+            ]),
+            new AnylineScanModeGroup("Barcode",
+            [
+                new AnylineScanMode("Barcode (Single)", "barcode_config_single.json"),
+                new AnylineScanMode("Barcode (Multi)", "barcode_config_multi.json"),
+                new AnylineScanMode("Barcode (Multi Continuous)", "barcode_config_multi_continuous.json"),
+                new AnylineScanMode("Barcode (Overlays)", "barcode_config_overlays.json", applyBarcodeOverlays: true)
+            ]),
+            new AnylineScanModeGroup("Composite",
+            [
+                new AnylineScanMode("Serial Scanning (LPT - EU > DVL > VIN)", "workflows_config_serial_scanning.json"),
+                new AnylineScanMode("Parallel Scanning (Meter / Serial Number)", "workflows_config_parallel_scanning.json"),
+                new AnylineScanMode("Parallel - First Scan (VIN or Barcode)", "workflows_config_parallel_first_scan.json")
+            ])
+        ];
+    }
+}
+
+public class AnylineScanModeGroup(string name, List<AnylineScanMode> scanModes) : List<AnylineScanMode>(scanModes)
+{
+    public string Name { get; } = name;
+}
+
+public class AnylineScanMode(
+    string name,
+    string jsonConfigPath,
+    string configsPath = "Configs/",
+    bool applyBarcodeOverlays = false)
+{
+    public readonly string Name = name;
+    public readonly string JSONConfigPath = configsPath + jsonConfigPath;
+    public readonly bool ApplyBarcodeOverlays = applyBarcodeOverlays;
+
+    private readonly Lazy<ScanViewConfiguration> _scanViewConfiguration =
+        new(() => ScanViewConfiguration.FromJson(LoadJsonContent(configsPath + jsonConfigPath)));
+
+    public bool IsContinuous() => !_scanViewConfiguration.Value.ViewPluginConfig?.PluginConfig?.CancelOnResult ?? false;
+
+    private static string LoadJsonContent(string jsonConfigPath)
+    {
+        try
         {
-            return new List<AnylineScanModeGroup>()
-            {
-                new AnylineScanModeGroup("Energy", new List<AnylineScanMode>{
-                    new AnylineScanMode("Analog/Digital Meter","energy_analog_digital_config.json"),
-                    new AnylineScanMode("Dial Meter","energy_dial_config.json"),
-                }),
-                new AnylineScanModeGroup("Identity Documents", new List<AnylineScanMode>{
-                    new AnylineScanMode("Universal ID","id_config_universal.json"),
-                    new AnylineScanMode("Arabic ID","id_config_arabic.json"),
-                    new AnylineScanMode("Cyrillic ID","id_config_cyrillic.json"),
-                    new AnylineScanMode("MRZ / Passport","id_config_mrz.json"),
-                    new AnylineScanMode("Japanese Landing Permission","id_config_jlp.json"),
-                }),
-                new AnylineScanModeGroup("Vehicle", new List<AnylineScanMode>{
-                    new AnylineScanMode("License Plates - EU", "vehicle_config_license_plate_eu.json"),
-                    new AnylineScanMode("License Plates - USA", "vehicle_config_license_plate_us.json"),
-                    new AnylineScanMode("License Plates - Africa", "vehicle_config_license_plate_africa.json"),
-                    new AnylineScanMode("Vehicle Identification Number (VIN)", "vehicle_vin_config.json"),
-                    new AnylineScanMode("Vehicle Registration Certificate", "vehicle_registration_certificate_config.json"),
-                }),
-                new AnylineScanModeGroup("Tire", new List<AnylineScanMode>{
-                    new AnylineScanMode("TIN - Universal","tire_tin_universal_config.json"),
-                    new AnylineScanMode("TIN - DOT (North America Only)","tire_tin_dot_config.json"),
-                    new AnylineScanMode("TIN - DOT (Alignment check)","tire_tin_dot_alignment_check_config.json"),
-                    new AnylineScanMode("Tire Size Specifications","tire_size_config.json"),
-                    new AnylineScanMode("Commercial Tire Identification Numbers","tire_commercial_tire_id_config.json"),
-                }),
-                new AnylineScanModeGroup("Maintenance, Repair & Operations", new List<AnylineScanMode>{
-                    new AnylineScanMode("Universal Serial Number", "mro_usnr_config.json"),
-                    new AnylineScanMode("Shipping Container - Horizontal", "mro_shipping_container_horizontal_config.json"),
-                    new AnylineScanMode("Shipping Container - Vertical", "mro_shipping_container_vertical_config.json"),
-                }),
-                new AnylineScanModeGroup("Barcode", new List<AnylineScanMode>{
-                    new AnylineScanMode("Barcode (Single)", "barcode_config_single.json"),
-                    new AnylineScanMode("Barcode (Multi)", "barcode_config_multi.json"),
-                    new AnylineScanMode("Barcode (Multi Continuous)", "barcode_config_multi_continuous.json"),
-                    new AnylineScanMode("Barcode (Overlays)", "barcode_config_overlays.json", applyBarcodeOverlays: true),
-                }),
-                new AnylineScanModeGroup("Composite", new List<AnylineScanMode>{
-                    new AnylineScanMode("Serial Scanning (LPT - EU > DVL > VIN)","workflows_config_serial_scanning.json"),
-                    new AnylineScanMode("Parallel Scanning (Meter / Serial Number)","workflows_config_parallel_scanning.json"),
-                    new AnylineScanMode("Parallel - First Scan (VIN or Barcode)","workflows_config_parallel_first_scan.json")
-                })
-            };
+            using var stream = FileSystem.OpenAppPackageFileAsync(jsonConfigPath).Result;
+            using var reader = new StreamReader(stream);
+
+            return reader.ReadToEnd();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Could not load {jsonConfigPath}: {ex.Message}");
+            return "";
         }
     }
-
-    public class AnylineScanModeGroup : List<AnylineScanMode>
-    {
-        public string Name { get; private set; }
-
-        public AnylineScanModeGroup(string name, List<AnylineScanMode> scanModes) : base(scanModes)
-        {
-            Name = name;
-        }
-    }
-
-    public class AnylineScanMode(string name, string jsonConfigPath, string configsPath = "Configs/", bool applyBarcodeOverlays = false)
-    {
-        public readonly string Name = name;
-        public readonly string JSONConfigPath = configsPath + jsonConfigPath;
-        public readonly bool ApplyBarcodeOverlays = applyBarcodeOverlays;
-        
-        private Lazy<ScanViewConfiguration> _scanViewConfiguration = 
-            new (() => ScanViewConfiguration.FromJson(LoadJsonContent(configsPath + jsonConfigPath)));
-
-        public bool IsContinuous()
-        {
-            return !(_scanViewConfiguration.Value.ViewPluginConfig?.PluginConfig?.CancelOnResult) ?? false;
-        }
-
-        private static string LoadJsonContent(string jsonConfigPath)
-        {
-            try
-            {
-                using var stream = FileSystem.OpenAppPackageFileAsync(jsonConfigPath).Result;
-                using var reader = new StreamReader(stream);
-
-                return reader.ReadToEnd();
-            }
-            catch (Exception ex)
-            {
-                return "";
-            }                
-        }
-    }
-
 }

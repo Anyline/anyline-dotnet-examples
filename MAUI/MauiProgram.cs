@@ -1,17 +1,7 @@
-﻿using Anyline.Examples.MAUI.Handlers;
-
+﻿using Anyline.Examples.MAUI.CustomRenderers;
+using Anyline.Examples.MAUI.Views;
 
 namespace Anyline.Examples.MAUI;
-
-using Views;
-
-#if ANDROID
-using Anyline.Examples.MAUI.Platforms.Android.CustomRenderers;
-#endif
-
-#if IOS
-using Anyline.Examples.MAUI.Platforms.iOS.CustomRenderers;
-#endif
 
 public static class MauiProgram
 {
@@ -22,8 +12,7 @@ public static class MauiProgram
             .UseMauiApp<App>()
             .ConfigureMauiHandlers(handlers =>
             {
-                //handlers.AddHandler(typeof(AnylineView), typeof(AnylineHandler));
-                handlers.AddHandler(typeof(AnylineScanningView), typeof(AnylineScanningViewRenderer));
+                handlers.AddHandler<AnylineScanningView, AnylineScanningViewRenderer>();
             })
             .ConfigureFonts(fonts =>
             {

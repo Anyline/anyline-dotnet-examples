@@ -22,7 +22,7 @@ public partial class ResultsPage : ContentPage
 
         SetupButtons(scanMode);
     }
-    
+
     /// <summary>
     /// This page is responsible for displaying the barcode results. 
     /// It is built in a generic way to support any scan mode, but in your use-case, it is recommended to work only with a strongly typed object in the MAUI layer.
@@ -40,54 +40,73 @@ public partial class ResultsPage : ContentPage
 
     private void SetupButtons(AnylineScanMode scanMode)
     {
-        btHome.Clicked += async (s, e) => await Navigation.PopToRootAsync();
-        btScanAgain.Clicked += (s, e) =>
+        btHome.Clicked += async (_, _) =>
         {
-            MainThread.BeginInvokeOnMainThread(async () =>
+            try
             {
-                Navigation.InsertPageBefore(new MyScanningWithAnylinePage(scanMode), this);
-                await Navigation.PopAsync();
-            });
+                await Navigation.PopToRootAsync();
+            }
+            catch (Exception ex)
+            {
+                // An exception escaping an async void event handler would crash the app
+                System.Diagnostics.Debug.WriteLine($"Could not go back to the main page: {ex}");
+            }
         };
+        btScanAgain.Clicked += (_, _) => MainThread.BeginInvokeOnMainThread(() => _ = ScanAgainAsync(scanMode));
+    }
+
+    private async Task ScanAgainAsync(AnylineScanMode scanMode)
+    {
+        try
+        {
+            Navigation.InsertPageBefore(new MyScanningWithAnylinePage(scanMode), this);
+            await Navigation.PopAsync();
+        }
+        catch (Exception ex)
+        {
+            // The caller does not await this task, so an exception must not escape it
+            System.Diagnostics.Debug.WriteLine($"Could not reopen the scan page: {ex}");
+        }
     }
 
     private void ShowResults(ScanResult[] scanResults)
     {
-        View viewResults = CreateResultView(scanResults);
+        var viewResults = CreateResultView(scanResults);
         MainThread.BeginInvokeOnMainThread(() =>
         {
             cvContent.Content = viewResults;
 
             // workaround for the ScrollView height misscalculation on iOS
             // when dynamically loading content into the layout.
-            var scrollView = new ScrollView();
-            scrollView.Content = Content;
-            Content = scrollView;
+            var pageContent = Content;
+            Content = new ScrollView { Content = pageContent };
         });
     }
-    
+
     private void ShowResults(CommonVisibleBarcode[] barcodes)
     {
-        View viewResults = CreateResultView(barcodes);
+        var viewResults = CreateResultView(barcodes);
         MainThread.BeginInvokeOnMainThread(() =>
         {
             cvContent.Content = viewResults;
 
             // workaround for the ScrollView height misscalculation on iOS
             // when dynamically loading content into the layout.
-            var scrollView = new ScrollView();
-            scrollView.Content = Content;
-            Content = scrollView;
+            var pageContent = Content;
+            Content = new ScrollView { Content = pageContent };
         });
-    }    
+    }
 
     private static void AddImageView(StackLayout container, string labelText, MemoryStream imageMemoryStream)
     {
         var formattedString = new FormattedString();
-        formattedString.Spans.Add(new Span() { Text = labelText, TextColor = Color.FromArgb("32ADFF"), FontSize = 15, FontAttributes = FontAttributes.Bold });
-        container.Children.Add(new Label() { FormattedText = formattedString });
-            
-        var img = new Image()
+        formattedString.Spans.Add(new Span
+        {
+            Text = labelText, TextColor = Color.FromArgb("32ADFF"), FontSize = 15, FontAttributes = FontAttributes.Bold
+        });
+        container.Children.Add(new Label { FormattedText = formattedString });
+
+        var img = new Image
         {
             Aspect = Aspect.AspectFit,
             HeightRequest = 100,
@@ -98,7 +117,7 @@ public partial class ResultsPage : ContentPage
 
     private static Grid CreateGridViewWithContent(View contentView)
     {
-        Grid grContent = new Grid()
+        var grContent = new Grid
         {
             ColumnDefinitions =
             {
@@ -107,15 +126,15 @@ public partial class ResultsPage : ContentPage
             }
         };
 
-        grContent.Add(new BoxView { Color = Colors.Gray }, 0, 0);
-        grContent.Add(contentView, 1, 0);
+        grContent.Add(new BoxView { Color = Colors.Gray }, 0);
+        grContent.Add(contentView, 1);
 
-        return grContent;  
+        return grContent;
     }
 
     private static View CreateResultView(ScanResult[] scanResults)
     {
-        StackLayout slItemResults = new StackLayout() { Padding = new Thickness(5, 0, 0, 0) };
+        var slItemResults = new StackLayout { Padding = new Thickness(5, 0, 0, 0) };
         foreach (var scanResult in scanResults)
         {
             AddImageView(slItemResults, "Cutout Image", scanResult.CutoutImageMemoryStream.Value);
@@ -125,33 +144,34 @@ public partial class ResultsPage : ContentPage
             {
                 AddImageView(slItemResults, "Face Image", faceImageMemoryStream);
             }
-            
+
             slItemResults.Children.Add(CreateResultView(JObject.Parse(scanResult.PluginResult.ToJson())));
         }
 
-        return CreateGridViewWithContent(slItemResults);        
+        return CreateGridViewWithContent(slItemResults);
     }
-    
+
     private static View CreateResultView(CommonVisibleBarcode[] barcodes)
     {
-        StackLayout slItemResults = new StackLayout() { Padding = new Thickness(5, 0, 0, 0) };
+        var slItemResults = new StackLayout { Padding = new Thickness(5, 0, 0, 0) };
         foreach (var barcode in barcodes)
         {
             var barcodeImage = barcode.BarcodeImageMemoryStream.Value;
             if (barcodeImage != null)
             {
-                AddImageView(slItemResults, "Barcode Image", barcodeImage);    
+                AddImageView(slItemResults, "Barcode Image", barcodeImage);
             }
+
             var jsonResult = barcode.Barcode.ToJson();
             slItemResults.Children.Add(CreateResultView(JObject.Parse(jsonResult)));
         }
 
-        return CreateGridViewWithContent(slItemResults);        
-    }    
+        return CreateGridViewWithContent(slItemResults);
+    }
 
     private static View CreateResultView(JArray jArray)
     {
-        StackLayout slItemResults = new StackLayout() { Padding = new Thickness(5, 0, 0, 0) };
+        var slItemResults = new StackLayout { Padding = new Thickness(5, 0, 0, 0) };
 
         foreach (var item in jArray)
         {
@@ -162,26 +182,34 @@ public partial class ResultsPage : ContentPage
             else if (item is JArray array)
             {
                 slItemResults.Children.Add(CreateResultView(array));
-            }            
+            }
             else
             {
-                slItemResults.Children.Add(new Label { Text = item.ToString(), TextColor = Colors.White, FontAttributes = FontAttributes.Bold, FontSize = 13 });    
+                slItemResults.Children.Add(new Label
+                {
+                    Text = item.ToString(), TextColor = Colors.White, FontAttributes = FontAttributes.Bold,
+                    FontSize = 13
+                });
             }
         }
 
-        return CreateGridViewWithContent(slItemResults);            
+        return CreateGridViewWithContent(slItemResults);
     }
 
     private static View CreateResultView(JObject jObject)
     {
-        StackLayout slItemResults = new StackLayout() { Padding = new Thickness(5, 0, 0, 0) };
+        var slItemResults = new StackLayout { Padding = new Thickness(5, 0, 0, 0) };
 
         foreach (var item in jObject)
         {
             var formmattedString = new FormattedString();
-            formmattedString.Spans.Add(new Span() { Text = item.Key, TextColor = Color.FromArgb("32ADFF"), FontSize = 15, FontAttributes = FontAttributes.Bold });
+            formmattedString.Spans.Add(new Span
+            {
+                Text = item.Key, TextColor = Color.FromArgb("32ADFF"), FontSize = 15,
+                FontAttributes = FontAttributes.Bold
+            });
 
-            slItemResults.Children.Add(new Label() { FormattedText = formmattedString });
+            slItemResults.Children.Add(new Label { FormattedText = formmattedString });
 
             if (item.Value is JObject subItems)
             {
@@ -193,10 +221,14 @@ public partial class ResultsPage : ContentPage
             }
             else
             {
-                slItemResults.Children.Add(new Label { Text = item.Value.ToString(), TextColor = Colors.White, FontAttributes = FontAttributes.Bold, FontSize = 17 });
+                slItemResults.Children.Add(new Label
+                {
+                    Text = item.Value?.ToString(), TextColor = Colors.White, FontAttributes = FontAttributes.Bold,
+                    FontSize = 17
+                });
             }
         }
 
-        return CreateGridViewWithContent(slItemResults);    
+        return CreateGridViewWithContent(slItemResults);
     }
 }
