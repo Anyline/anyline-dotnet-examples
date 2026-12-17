@@ -1,35 +1,26 @@
 ﻿using Anyline.SDK.NET.iOS;
 using Foundation;
 
-namespace Anyline.Examples.MAUI.Platforms.iOS
+namespace Anyline.Examples.MAUI;
+
+/// <summary>
+/// This is the delegate class that implements the ResultReceived callback for the ScanPlugin
+/// </summary>
+public sealed class ScanResultDelegate(Action<object> resultsAction)
+    : ALScanPluginDelegate, IALViewPluginCompositeDelegate
 {
-    /// <summary>
-    /// This is the delegate class that implements the ResulReceived callback for the ScanPlugin
-    /// </summary>
-    public sealed class ScanResultDelegate : ALScanPluginDelegate, IALViewPluginCompositeDelegate
+    public override void ResultReceived(ALScanPlugin scanPlugin, ALScanResult scanResult) =>
+        resultsAction?.Invoke(new[] { scanResult.ToCommon() });
+
+    [Export("viewPluginComposite:allResultsReceived:")]
+    public void AllResultsReceived(ALViewPluginComposite viewPluginComposite, ALScanResult[] scanResults)
     {
-        private Action<object> _resultsAction;
-
-        public ScanResultDelegate(Action<object> resultsAction)
+        var results = new SDK.NET.Common.ScanResult[scanResults.Length];
+        for (var i = 0; i < scanResults.Length; i++)
         {
-            _resultsAction = resultsAction;
+            results[i] = scanResults[i].ToCommon();
         }
 
-        public override void ResultReceived(ALScanPlugin scanPlugin, ALScanResult scanResult)
-        {
-            _resultsAction?.Invoke(new[] { scanResult.ToCommon() });
-        }
-
-        [Export("viewPluginComposite:allResultsReceived:")]
-        public void AllResultsReceived(ALViewPluginComposite viewPluginComposite, ALScanResult[] scanResults)
-        {
-            SDK.NET.Common.ScanResult[] results = new SDK.NET.Common.ScanResult[scanResults.Length];
-            for (var i = 0; i < scanResults.Length; i++)
-            {
-                results[i] = scanResults[i].ToCommon();    
-            }
-           
-            _resultsAction?.Invoke(results);
-        }
+        resultsAction?.Invoke(results);
     }
 }

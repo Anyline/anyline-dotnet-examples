@@ -1,39 +1,32 @@
 ﻿using IO.Anyline2;
 using IO.Anyline2.Init;
 
+namespace Anyline.Examples.MAUI;
 
-namespace Anyline
+public static partial class AnylineSDKService
 {
-    public partial class AnylineSDKService
+    public static partial bool SetupWithLicenseKey(string licenseKey, out string licenseErrorMessage)
     {
-        public partial bool SetupWithLicenseKey(string licenseKey, out string licenseErrorMessage)
+        try
         {
-            try
-            {
-                AnylineSdk.Init(
-                    context: Examples.MAUI.MainActivity.Instance, 
-                    new SdkInitializationConfig(
-                        new SdkInitializationParameters(licenseKey: licenseKey),
-                        SdkInitializationStrategy.SyncManual.Instance)
-                    );                
-                licenseErrorMessage = null;
-                return true;
-            }
-            catch (Exception ex)
-            {
-                licenseErrorMessage = ex.Message;
-                return false;
-            }
+            AnylineSdk.Init(
+                // The SDK keeps this context for the lifetime of the app, so pass the application context
+                Android.App.Application.Context,
+                new SdkInitializationConfig(
+                    new SdkInitializationParameters(licenseKey),
+                    SdkInitializationStrategy.SyncManual.Instance)
+            );
+            licenseErrorMessage = null;
+            return true;
         }
-
-        public String GetPluginVersion()
-        {           
-            return AnylineSdk.GetPluginVersion().ToString();
-        }
-
-        public String GetSDKVersion()
+        catch (Exception ex)
         {
-            return AT.Nineyards.Anyline.BuildConfig.VersionName;
+            licenseErrorMessage = ex.Message;
+            return false;
         }
     }
+
+    public static string GetPluginVersion() => AnylineSdk.GetPluginVersion().ToString();
+
+    public static string GetSDKVersion() => AT.Nineyards.Anyline.BuildConfig.VersionName;
 }

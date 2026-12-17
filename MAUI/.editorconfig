@@ -1,0 +1,47 @@
+# Code style for the Anyline MAUI example.
+# Read by Visual Studio, Rider and VS Code, so the example looks the same in every IDE.
+root = true
+
+[*.{cs,xaml}]
+indent_style = space
+indent_size = 4
+max_line_length = 120
+
+[*.cs]
+# Always use braces, also around single statements
+csharp_prefer_braces = true:warning
+resharper_braces_for_ifelse = required
+resharper_braces_for_for = required
+resharper_braces_for_foreach = required
+resharper_braces_for_while = required
+resharper_braces_for_dowhile = required
+resharper_braces_for_using = required
+resharper_braces_for_lock = required
+resharper_braces_for_fixed = required
+
+# var where the type is apparent or not important
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = true:suggestion
+
+# One namespace per file, without an extra indentation level
+csharp_style_namespace_declarations = file_scoped:suggestion
+
+# Expression bodies only for members that fit on one line
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_style_expression_bodied_properties = true:suggestion
+
+# Inspections switched off on purpose
+# A plain if/else is easier to follow in an example than the suggested rewrites
+resharper_convert_if_statement_to_switch_statement_highlighting = none
+resharper_convert_if_statement_to_conditional_ternary_expression_highlighting = none
+resharper_invert_if_highlighting = none
+resharper_convert_to_local_function_highlighting = none
+# async void is the recommended signature for event handlers; ours catch their exceptions
+resharper_async_void_event_handler_method_highlighting = none
+# Returning View instead of the concrete layout type keeps the result helpers interchangeable
+dotnet_diagnostic.CA1859.severity = none
+
+[*.xaml]
+# Styles.xaml comes from the MAUI template; its qualified setter properties are left as they are
+resharper_xaml_redundant_property_type_qualifier_highlighting = none

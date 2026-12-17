@@ -1,34 +1,22 @@
-﻿
-using Foundation;
+﻿namespace Anyline.Examples.MAUI;
 
-namespace Anyline
+public static partial class AnylineSDKService
 {
-    public partial class AnylineSDKService
+    public static partial bool SetupWithLicenseKey(string licenseKey, out string licenseErrorMessage)
     {
-        public partial bool SetupWithLicenseKey(string licenseKey, out string licenseErrorMessage)
-        {
-            Anyline.SDK.NET.iOS.AnylineSDK.SetupWithLicenseKey(licenseKey, out NSError licenseError);
+        SDK.NET.iOS.AnylineSDK.SetupWithLicenseKey(licenseKey, out var licenseError);
 
-            if (licenseError == null)
-            {
-                licenseErrorMessage = null;
-                return true;
-            }
-            else
-            {
-                licenseErrorMessage = licenseError.LocalizedDescription;
-                return false;
-            }
+        if (licenseError == null)
+        {
+            licenseErrorMessage = null;
+            return true;
         }
 
-        public String GetPluginVersion()
-        {
-            return Anyline.SDK.NET.iOS.AnylineSDK.GetPluginVersion().ToString();
-        }
-
-        public String GetSDKVersion()
-        {
-            return Anyline.SDK.NET.iOS.AnylineSDK.VersionNumber;
-        }
+        licenseErrorMessage = licenseError.LocalizedDescription;
+        return false;
     }
+
+    public static string GetPluginVersion() => SDK.NET.iOS.AnylineSDK.GetPluginVersion().ToString();
+
+    public static string GetSDKVersion() => SDK.NET.iOS.AnylineSDK.VersionNumber;
 }
