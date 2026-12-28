@@ -1,21 +1,22 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:Anyline.Examples.MAUI.Views"
              x:Class="Anyline.Examples.MAUI.MainPage"
+             Title="Anyline MAUI Examples"
              BackgroundColor="Black">
 
-    <ScrollView>
-        <VerticalStackLayout Spacing="0">
-            <Image
-                Source="anyline_logo_white.png"
-                HeightRequest="150"
-                Margin="0,20,0,0"
-                HorizontalOptions="Center" />
+    <ContentPage.ToolbarItems>
+        <ToolbarItem x:Name="tbScanMode" Clicked="TbScanMode_Clicked" />
+        <ToolbarItem Text="Info" IconImageSource="ic_info.png" Clicked="TbInfo_Clicked" />
+    </ContentPage.ToolbarItems>
 
-            <VerticalStackLayout x:Name="slScanModes" VerticalOptions="Center" Spacing="0" Padding="10" />
-
-        </VerticalStackLayout>
-    </ScrollView>
+    <!-- The configs on top, the embedded scan view (Embedded only) and the results below -->
+    <Grid x:Name="gridMain" RowDefinitions="Auto,0,*">
+        <views:ConfigBrowserView x:Name="configBrowser" />
+        <Grid x:Name="gridScanView" Grid.Row="1" BackgroundColor="#111111" />
+        <views:ResultListView x:Name="resultList" Grid.Row="2" />
+    </Grid>
 
 </ContentPage>

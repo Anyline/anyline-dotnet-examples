@@ -15,7 +15,7 @@
 		<ApplicationId>com.anyline.maui.examples</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>57.1.0</ApplicationDisplayVersion>
+		<ApplicationDisplayVersion>57.1.1</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
@@ -67,8 +67,8 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-		<PackageReference Include="Anyline.SDK.NET.iOS" Version="57.1.0" />
-        <PackageReference Include="Anyline.SDK.NET.Android" Version="57.1.0" />
+		<PackageReference Include="Anyline.SDK.NET.iOS" Version="57.1.1" />
+        <PackageReference Include="Anyline.SDK.NET.Android" Version="57.1.1" />
 	</ItemGroup>
 
 	<ItemGroup>

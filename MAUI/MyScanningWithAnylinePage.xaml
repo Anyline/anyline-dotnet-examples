@@ -5,5 +5,15 @@
              x:Class="Anyline.Examples.MAUI.MyScanningWithAnylinePage"
              Padding="0,0"
              Title="Scan page">
-    <Grid x:Name="gridContent" BackgroundColor="Black" />
+    <Grid x:Name="gridContent" BackgroundColor="Black">
+        <!-- Continuous scanning: shows the last result for a moment, above the scan view -->
+        <Border x:Name="bdLastResult" ZIndex="1" IsVisible="False"
+                VerticalOptions="End" HorizontalOptions="Center" Margin="16,0,16,32" Padding="8"
+                BackgroundColor="#CC000000" StrokeThickness="0" StrokeShape="RoundRectangle 8">
+            <HorizontalStackLayout Spacing="8">
+                <Image x:Name="imgLastResult" HeightRequest="48" WidthRequest="96" Aspect="AspectFit" />
+                <Label x:Name="lblLastResult" TextColor="White" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </Border>
+    </Grid>
 </ContentPage>

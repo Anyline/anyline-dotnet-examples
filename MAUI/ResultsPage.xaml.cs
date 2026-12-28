@@ -1,5 +1,5 @@
-﻿using Anyline.Examples.MAUI.Models;
-using Anyline.SDK.NET.Common;
+﻿using Anyline.Examples.MAUI.Helpers;
+using Anyline.Examples.MAUI.Models;
 using Anyline.SDK.NET.Common.Result;
 using Anyline.SDK.NET.Common.ScanView.BarcodeOverlays;
 using Newtonsoft.Json.Linq;
@@ -9,18 +9,19 @@ namespace Anyline.Examples.MAUI;
 public partial class ResultsPage : ContentPage
 {
     /// <summary>
-    /// This page is responsible for displaying the scan results. 
+    /// This page is responsible for displaying the results of a scan. 
     /// It is built in a generic way to support any scan mode, but in your use-case, it is recommended to work only with a strongly typed object in the MAUI layer.
     /// </summary>
-    /// <param name="scanResults"></param>
-    /// <param name="scanMode">Object containing the Name of the ScanMode and the JSON config file path (used for re-initializing the ScanView page)</param>
-    public ResultsPage(ScanResult[] scanResults, AnylineScanMode scanMode)
+    /// <param name="exportedScanResults">The exported results of a scan: one for a single plugin, one per plugin for a composite.</param>
+    /// <param name="scanMode">The scan mode that produced the results; its name is the page title.</param>
+    public ResultsPage(ExportedScanResult[] exportedScanResults, AnylineScanMode scanMode)
     {
         InitializeComponent();
+        Title = scanMode.Name;
 
-        Task.Run(() => ShowResults(scanResults));
+        Task.Run(() => ShowResults(exportedScanResults));
 
-        SetupButtons(scanMode);
+        SetupButtons();
     }
 
     /// <summary>
@@ -28,17 +29,18 @@ public partial class ResultsPage : ContentPage
     /// It is built in a generic way to support any scan mode, but in your use-case, it is recommended to work only with a strongly typed object in the MAUI layer.
     /// </summary>    
     /// <param name="barcodes"></param>
-    /// <param name="scanMode">Object containing the Name of the ScanMode and the JSON config file path (used for re-initializing the ScanView page)</param>
+    /// <param name="scanMode">The scan mode that produced the results; its name is the page title.</param>
     public ResultsPage(CommonVisibleBarcode[] barcodes, AnylineScanMode scanMode)
     {
         InitializeComponent();
+        Title = scanMode.Name;
 
         Task.Run(() => ShowResults(barcodes));
 
-        SetupButtons(scanMode);
+        SetupButtons();
     }
 
-    private void SetupButtons(AnylineScanMode scanMode)
+    private void SetupButtons()
     {
         btHome.Clicked += async (_, _) =>
         {
@@ -52,26 +54,11 @@ public partial class ResultsPage : ContentPage
                 System.Diagnostics.Debug.WriteLine($"Could not go back to the main page: {ex}");
             }
         };
-        btScanAgain.Clicked += (_, _) => MainThread.BeginInvokeOnMainThread(() => _ = ScanAgainAsync(scanMode));
     }
 
-    private async Task ScanAgainAsync(AnylineScanMode scanMode)
+    private void ShowResults(ExportedScanResult[] exportedScanResults)
     {
-        try
-        {
-            Navigation.InsertPageBefore(new MyScanningWithAnylinePage(scanMode), this);
-            await Navigation.PopAsync();
-        }
-        catch (Exception ex)
-        {
-            // The caller does not await this task, so an exception must not escape it
-            System.Diagnostics.Debug.WriteLine($"Could not reopen the scan page: {ex}");
-        }
-    }
-
-    private void ShowResults(ScanResult[] scanResults)
-    {
-        var viewResults = CreateResultView(scanResults);
+        var viewResults = CreateResultView(exportedScanResults);
         MainThread.BeginInvokeOnMainThread(() =>
         {
             cvContent.Content = viewResults;
@@ -97,7 +84,7 @@ public partial class ResultsPage : ContentPage
         });
     }
 
-    private static void AddImageView(StackLayout container, string labelText, MemoryStream imageMemoryStream)
+    private static void AddImageView(StackLayout container, string labelText, ImageSource imageSource)
     {
         var formattedString = new FormattedString();
         formattedString.Spans.Add(new Span
@@ -110,7 +97,7 @@ public partial class ResultsPage : ContentPage
         {
             Aspect = Aspect.AspectFit,
             HeightRequest = 100,
-            Source = ImageSource.FromStream(() => imageMemoryStream)
+            Source = imageSource
         };
         container.Children.Add(img);
     }
@@ -132,20 +119,23 @@ public partial class ResultsPage : ContentPage
         return grContent;
     }
 
-    private static View CreateResultView(ScanResult[] scanResults)
+    private static View CreateResultView(ExportedScanResult[] exportedScanResults)
     {
         var slItemResults = new StackLayout { Padding = new Thickness(5, 0, 0, 0) };
-        foreach (var scanResult in scanResults)
+        foreach (var exportedScanResult in exportedScanResults)
         {
-            AddImageView(slItemResults, "Cutout Image", scanResult.CutoutImageMemoryStream.Value);
-
-            var faceImageMemoryStream = scanResult.FaceImageMemoryStream.Value;
-            if (faceImageMemoryStream != null)
+            // The images were exported encoded or saved; the helper loads either
+            if (exportedScanResult.GetImageSource(images => images.CutoutImage) is { } cutoutImage)
             {
-                AddImageView(slItemResults, "Face Image", faceImageMemoryStream);
+                AddImageView(slItemResults, "Cutout Image", cutoutImage);
             }
 
-            slItemResults.Children.Add(CreateResultView(JObject.Parse(scanResult.PluginResult.ToJson())));
+            if (exportedScanResult.GetImageSource(images => images.FaceImage) is { } faceImage)
+            {
+                AddImageView(slItemResults, "Face Image", faceImage);
+            }
+
+            slItemResults.Children.Add(CreateResultView(JObject.Parse(exportedScanResult.PluginResult.ToJson())));
         }
 
         return CreateGridViewWithContent(slItemResults);
@@ -159,7 +149,7 @@ public partial class ResultsPage : ContentPage
             var barcodeImage = barcode.BarcodeImageMemoryStream.Value;
             if (barcodeImage != null)
             {
-                AddImageView(slItemResults, "Barcode Image", barcodeImage);
+                AddImageView(slItemResults, "Barcode Image", ImageSource.FromStream(() => barcodeImage));
             }
 
             var jsonResult = barcode.Barcode.ToJson();

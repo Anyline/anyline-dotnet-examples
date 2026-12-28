@@ -1,4 +1,4 @@
-﻿using Anyline.Examples.MAUI.CustomRenderers;
+﻿using Anyline.Examples.MAUI.Handlers;
 using Anyline.Examples.MAUI.Views;
 
 namespace Anyline.Examples.MAUI;
@@ -12,7 +12,7 @@ public static class MauiProgram
             .UseMauiApp<App>()
             .ConfigureMauiHandlers(handlers =>
             {
-                handlers.AddHandler<AnylineScanningView, AnylineScanningViewRenderer>();
+                handlers.AddHandler<AnylineScanningView, AnylineScanningViewHandler>();
             })
             .ConfigureFonts(fonts =>
             {
