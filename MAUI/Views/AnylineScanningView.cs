@@ -1,35 +1,35 @@
-﻿using Anyline.Examples.MAUI.Models;
+﻿using Anyline.SDK.NET.Common;
+using Anyline.SDK.NET.Common.Config;
 using Anyline.SDK.NET.Common.ScanView.BarcodeOverlays;
 
 namespace Anyline.Examples.MAUI.Views;
 
 /// <summary>
-/// This ContentView is rendered natively in each individual platform. 
+/// This View is shown natively in each platform by the AnylineScanningViewHandler.
 /// The scanning results are received in the 'OnResult' action.
 /// </summary>
-internal class AnylineScanningView : ContentView
+internal class AnylineScanningView : View
 {
-    public AnylineScanMode ScanMode { get; }
-    public Action<object> OnResult { get; }
-
-    /// <summary>
-    /// Set by the platform renderer that needs an explicit teardown when the page disappears (Android).
-    /// </summary>
-    public Action OnDisappearing { get; set; }
-
+    public ScanViewConfiguration ScanViewConfiguration { get; }
+    public Action<ScanResult[]> OnResult { get; }
+    public Action<string> OnError { get; }
     public ICommonBarcodeOverlayListener BarcodeOverlayListener { get; }
 
     /// <summary>
     /// Holds the information necessary for the ScanView Initialization and Result processing.
     /// </summary>
-    /// <param name="scanMode">Object containing the Name of the ScanMode and the JSON config file path.</param>
+    /// <param name="scanViewConfiguration">The Anyline configuration that defines the use case.</param>
     /// <param name="onResultAction">The Action that should be called once the results are available.</param>
-    /// <param name="barcodeOverlayListener">The ICommonBarcodeOverlayListener to apply or null.</param>
-    public AnylineScanningView(AnylineScanMode scanMode, Action<object> onResultAction,
+    /// <param name="onErrorAction">The Action that is called when the scan view cannot be created or started, or null.</param>
+    /// <param name="barcodeOverlayListener">The ICommonBarcodeOverlayListener that enables the barcode overlays, or null to disable them.</param>
+    public AnylineScanningView(ScanViewConfiguration scanViewConfiguration,
+        Action<ScanResult[]> onResultAction,
+        Action<string> onErrorAction = null,
         ICommonBarcodeOverlayListener barcodeOverlayListener = null)
     {
-        ScanMode = scanMode;
+        ScanViewConfiguration = scanViewConfiguration;
         OnResult = onResultAction;
+        OnError = onErrorAction;
         BarcodeOverlayListener = barcodeOverlayListener;
         BackgroundColor = Color.FromArgb("00000000");
     }

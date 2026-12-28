@@ -25,8 +25,10 @@ public static partial class AnylineSDKService
             return false;
         }
     }
+    // tag::versions[] The documentation leaves these out: only the example shows the versions
 
     public static string GetPluginVersion() => AnylineSdk.GetPluginVersion().ToString();
 
     public static string GetSDKVersion() => AT.Nineyards.Anyline.BuildConfig.VersionName;
+    // end::versions[]
 }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- The configs as chips: a row of groups, and a row with the configs of the selected group -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Anyline.Examples.MAUI.Views.ConfigBrowserView">
+    <VerticalStackLayout>
+        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout x:Name="hslGroups" Spacing="6" Padding="8,5" />
+        </ScrollView>
+        <ScrollView x:Name="svConfigs" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" HeightRequest="50">
+            <HorizontalStackLayout x:Name="hslConfigs" Spacing="6" Padding="8,6" />
+        </ScrollView>
+    </VerticalStackLayout>
+</ContentView>

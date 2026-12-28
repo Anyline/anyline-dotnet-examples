@@ -1,0 +1,32 @@
+{
+  "scanViewConfigDescription": "Optimized for full frame scanning of multiple barcodes simultaneously. All formats enabled.",
+  "cameraConfig": {
+    "captureResolution": "1080p"
+  },
+  "flashConfig": {
+    "mode": "auto",
+    "alignment": "bottom_right"
+  },
+  "viewPluginConfig": {
+    "pluginConfig": {
+      "id": "barcode_multi",
+      "barcodeConfig": {
+        "fastProcessMode": true,
+        "barcodeFormats": [
+          "ALL"
+        ],
+        "parseAAMVA": true,
+        "multiBarcode": true
+      },
+      "cancelOnResult": false
+    },
+    "scanFeedbackConfig": {
+      "style": "rect",
+      "strokeColor": "0099FF",
+      "fillColor": "220099FF",
+      "blinkAnimationOnResult": false,
+      "beepOnResult": false,
+      "vibrateOnResult": false
+    }
+  }
+}

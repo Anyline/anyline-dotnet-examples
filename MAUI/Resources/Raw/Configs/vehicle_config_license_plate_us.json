@@ -1,15 +1,16 @@
-﻿{
+{
+  "scanViewConfigDescription": "Optimized for US license plates, with instruction label.",
   "cameraConfig": {
-    "captureResolution": "720",
+    "captureResolution": "1080p",
     "zoomGesture": true
   },
   "flashConfig": {
     "mode": "manual",
-    "alignment": "top_right"
+    "alignment": "bottom_right"
   },
   "viewPluginConfig": {
     "pluginConfig": {
-      "id": "Vehicle|License Plates (US)",
+      "id": "license_plate_us",
       "licensePlateConfig": {
         "scanMode": "unitedstates"
       },
@@ -24,8 +25,8 @@
         "height": 1
       },
       "cropPadding": {
-        "x": 66,
-        "y": 33
+        "x": 100,
+        "y": 50
       },
       "strokeWidth": 2,
       "cornerRadius": 10,
@@ -43,6 +44,19 @@
       "beepOnResult": true,
       "vibrateOnResult": true,
       "blinkAnimationOnResult": true
+    },
+    "uiFeedbackConfig": {
+      "presets": [
+        {
+          "presetName": "simple_instruction_label",
+          "presetAttributes": [
+            {
+              "attributeName": "instruction_text",
+              "attributeValue": "Place the whole plate inside the cutout"
+            }
+          ]
+        }
+      ]
     }
   }
 }

@@ -15,8 +15,10 @@ public static partial class AnylineSDKService
         licenseErrorMessage = licenseError.LocalizedDescription;
         return false;
     }
+    // tag::versions[] The documentation leaves these out: only the example shows the versions
 
     public static string GetPluginVersion() => SDK.NET.iOS.AnylineSDK.GetPluginVersion().ToString();
 
     public static string GetSDKVersion() => SDK.NET.iOS.AnylineSDK.VersionNumber;
+    // end::versions[]
 }
